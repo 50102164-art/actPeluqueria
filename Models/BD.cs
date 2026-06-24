@@ -6,13 +6,13 @@ using TurnosPeluqueria_EJ06.Models;
 
 public class BD
 {
-    private static string _connectionString =
+    private string _connectionString =
         @"Server=localhost;
         DataBase=Turnos;
         Integrated Security=True;
         TrustServerCertificate=True;";
 
-    public static List<Turno> ObtenerTurnos()
+    public List<Turno> ObtenerTurnos()
     {
         List<Turno> Turnos = new List<Turno>();
         using(SqlConnection connection = new SqlConnection(_connectionString)){
@@ -22,7 +22,7 @@ public class BD
         return Turnos;
     }
 
-    public static void AgregarTurno(Turno t)
+    public void AgregarTurno(Turno t)
     {
         string query = "INSERT INTO TablaTurnos (NombreCliente, Servicio, FechaHora, Estado) VALUES (@NombreCliente, @Servicio, @FechaHora, @Estado)";
         using(SqlConnection connection = new SqlConnection(_connectionString))
@@ -35,14 +35,23 @@ public class BD
         }
     }
 
-    public static int CambiarEstado(int id, string nuevoEstado)
+    public void CambiarEstado(int id, string nuevoEstado)
     {
-        List<Turno> turnos = new List<Turno>();
-        Turno turno = turnos[id];
-        if(turno.Estado != ""){
-            turno.Estado = nuevoEstado;
-            return 1;
+        string query = "UPDATE TablaTurnos SET Estado = @Estado WHERE Id = @id";
+        using(SqlConnection connection = new SqlConnection(_connectionString))
+        {
+            connection.Execute(query, new {Id = id,
+                Estado = nuevoEstado});
         }
-        return 0;
+    }
+
+    public void CambiarFecha(int id, DateTime nuevaFecha)
+    {
+        string query = "UPDATE TablaTurnos SET FechaHora = @FechaHora WHERE Id = @id";
+        using(SqlConnection connection = new SqlConnection(_connectionString))
+        {
+            connection.Execute(query, new {Id = id,
+                FechaHora = nuevaFecha});
+        }
     }
 }
